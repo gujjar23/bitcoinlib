@@ -140,3 +140,105 @@ Disclaimer
 
 This library is still in development, please use at your own risk and test sufficiently before using it in a
 production environment.
+
+
+CSCI 3130 Assignment 2 - Build and Testing
+=========================================
+
+Project Information
+-------------------
+
+* Project: BitcoinLib
+* Version: 0.7.10
+* Programming language: Python
+* Python version used: 3.12.2
+* Testing environment: Debian Linux (Dalhousie Timberlea)
+* Static analysis tool: DesignitePython 1.8.0 Academic
+
+Clone the Repository
+--------------------
+
+.. code-block:: bash
+
+    git clone -b a2-refactoring https://github.com/gujjar23/bitcoinlib.git
+    cd bitcoinlib
+
+Set Up the Environment
+----------------------
+
+.. code-block:: bash
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install .
+
+If standard virtual environment creation fails, virtualenv
+can be used as an alternative.
+
+Install Testing Tools
+---------------------
+
+.. code-block:: bash
+
+    python -m pip install coverage
+    python -m pip check
+
+Build the Project
+-----------------
+
+.. code-block:: bash
+
+    python -m pip install .
+
+Run the Complete Test Suite
+---------------------------
+
+.. code-block:: bash
+
+    coverage run --source=bitcoinlib -m unittest -v
+    coverage report
+
+Run Targeted Tests
+------------------
+
+.. code-block:: bash
+
+    python -m unittest -v tests.test_encoding
+    python -m unittest -v tests.test_db tests.test_security
+
+Baseline Results
+----------------
+
+* Total tests: 697
+* Passed: 693
+* Skipped: 4
+* Failures: 0
+* Errors: 0
+* Statement coverage: 92 percent
+
+Refactoring Summary
+-------------------
+
+1. Extract Method in encoding.py:
+   Extracted decimal-to-base conversion into a helper function.
+
+2. Decompose Conditional in db.py:
+   Simplified four encryption guard conditions using a
+   descriptive intermediate variable.
+
+3. Rename Variable in encoding.py:
+   Replaced unclear local variable names with descriptive names
+   to improve readability.
+
+All three refactorings passed their targeted tests.
+
+Testing Notes
+-------------
+
+Optional MySQL, MariaDB and PostgreSQL dependencies were not
+installed in the testing environment. The baseline test suite
+completed successfully despite the corresponding import warnings.
+
+Some security tests require additional environment configuration
+and are skipped when that configuration is unavailable.
+
