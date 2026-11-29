@@ -147,6 +147,13 @@ def normalize_var(var, base=256):
     else:
         return var
 
+def _convert_decimal_to_base(input_dec, base_to, code_str):
+    output = []
+    while input_dec != 0:
+        input_dec, remainder = divmod(input_dec, base_to)
+        output = [code_str[remainder]] + output
+    return output
+
 
 def change_base(chars, base_from, base_to, min_length=0, output_even=None, output_as_list=None):
     """
@@ -262,9 +269,7 @@ def change_base(chars, base_from, base_to, min_length=0, output_even=None, outpu
         raise EncodingError("Unknown input format %s" % inp)
 
     # Convert decimal to output base
-    while input_dec != 0:
-        input_dec, remainder = divmod(input_dec, base_to)
-        output = [code_str[remainder]] + output
+    output = _convert_decimal_to_base(input_dec, base_to, code_str)
 
     if base_to != 10:
         pos_fact = math.log(base_to, base_from)
