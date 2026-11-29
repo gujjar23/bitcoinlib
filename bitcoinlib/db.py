@@ -161,12 +161,18 @@ class EncryptedBinary(TypeDecorator):
     key, impl = _get_encryption_key(LargeBinary)
 
     def process_bind_param(self, value, dialect):
-        if value is None or self.key is None or not (DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD):
+        value_or_key_missing = value is None or self.key is None
+        if value_or_key_missing or not (
+            DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD
+        ):
             return value
         return aes_encrypt(value, self.key)
 
     def process_result_value(self, value, dialect):
-        if value is None or self.key is None or not (DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD):
+        value_or_key_missing = value is None or self.key is None
+        if value_or_key_missing or not (
+            DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD
+        ):
             return value
         return aes_decrypt(value, self.key)
 
@@ -180,14 +186,20 @@ class EncryptedString(TypeDecorator):
     key, impl = _get_encryption_key(String)
 
     def process_bind_param(self, value, dialect):
-        if value is None or self.key is None or not (DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD):
+        value_or_key_missing = value is None or self.key is None
+        if value_or_key_missing or not (
+            DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD
+        ):
             return value
         if not isinstance(value, bytes):
             value = bytes(value, 'utf8')
         return aes_encrypt(value, self.key)
 
     def process_result_value(self, value, dialect):
-        if value is None or self.key is None or not (DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD):
+        value_or_key_missing = value is None or self.key is None
+        if value_or_key_missing or not (
+            DB_FIELD_ENCRYPTION_KEY or DB_FIELD_ENCRYPTION_PASSWORD
+        ):
             if isinstance(value, bytes):
                 raise ValueError("Data is encrypted please provide key in environment")
             return value
