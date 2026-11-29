@@ -211,42 +211,42 @@ def change_base(chars, base_from, base_to, min_length=0, output_even=None, outpu
         raise EncodingError("Code strings must be a list or defined as bytes")
     output = []
     input_dec = 0
-    addzeros = 0
-    inp = normalize_var(chars, base_from)
+    leading_zero_count = 0
+    normalized_input = normalize_var(chars, base_from)
 
     # Use bytes and int's methods for standard conversions to speedup things
     if not min_length:
         if base_from == 256 and base_to == 16:
-            return inp.hex()
+            return normalized_input.hex()
         elif base_from == 16 and base_to == 256:
             return bytes.fromhex(chars)
     if base_from == 16 and base_to == 10:
-        return int(inp, 16)
+        return int(normalized_input, 16)
     if base_from == 10 and base_to == 16:
-        hex_outp = hex(inp)[2:]
-        return hex_outp.zfill(min_length) if min_length else hex_outp
+        hex_output = hex(normalized_input)[2:]
+        return hex_output.zfill(min_length) if min_length else hex_output
     if base_from == 256 and base_to == 10:
-        return int.from_bytes(inp, 'big')
+        return int.from_bytes(normalized_input, 'big')
     if base_from == 10 and base_to == 256:
-        return inp.to_bytes(min_length, byteorder='big')
+        return normalized_input.to_bytes(min_length, byteorder='big')
     if base_from == 256 and base_to == 58:
-        return base58encode(inp)
+        return base58encode(normalized_input)
     if base_from == 16 and base_to == 58:
         return base58encode(bytes.fromhex(chars))
 
     if output_even is None and base_to == 16:
         output_even = True
 
-    if isinstance(inp, numbers.Number):
-        input_dec = inp
-    elif isinstance(inp, (str, list, bytes)):
+    if isinstance(normalized_input, numbers.Number):
+        input_dec = normalized_input
+    elif isinstance(normalized_input, (str, list, bytes)):
         factor = 1
-        while len(inp):
-            if isinstance(inp, list):
-                item = inp.pop()
+        while len(normalized_input):
+            if isinstance(normalized_input, list):
+                item = normalized_input.pop()
             else:
-                item = inp[-1:]
-                inp = inp[:-1]
+                item = normalized_input[-1:]
+                normalized_input = normalized_input[:-1]
             try:
                 pos = code_str_from.index(item)
             except ValueError:
@@ -259,32 +259,32 @@ def change_base(chars, base_from, base_to, min_length=0, output_even=None, outpu
             # Add leading zero if there are leading zero's in input
             firstchar = chr(code_str_from[0]).encode('utf-8')
             if not pos * factor:
-                if isinstance(inp, list):
-                    if not len([x for x in inp if x != firstchar]):
-                        addzeros += 1
-                elif not len(inp.strip(firstchar)):
-                    addzeros += 1
+                if isinstance(normalized_input, list):
+                    if not len([x for x in normalized_input if x != firstchar]):
+                        leading_zero_count += 1
+                elif not len(normalized_input.strip(firstchar)):
+                    leading_zero_count += 1
             factor *= base_from
     else:
-        raise EncodingError("Unknown input format %s" % inp)
+        raise EncodingError("Unknown input format %s" % normalized_input)
 
     # Convert decimal to output base
     output = _convert_decimal_to_base(input_dec, base_to, code_str)
 
     if base_to != 10:
-        pos_fact = math.log(base_to, base_from)
-        expected_length = len(str(chars)) / pos_fact
+        base_conversion_factor = math.log(base_to, base_from)
+        expected_length = len(str(chars)) / base_conversion_factor
 
-        zeros = int(addzeros / pos_fact)
-        if addzeros == 1:
+        zeros = int(leading_zero_count / base_conversion_factor)
+        if leading_zero_count == 1:
             zeros = 1
         # Different rules for base58 addresses
         if (base_from == 256 and base_to == 58) or (base_from == 58 and base_to == 256):
-            zeros = addzeros
+            zeros = leading_zero_count
         elif base_from == 16 and base_to == 58:
-            zeros = -(-addzeros // 2)
+            zeros = -(-leading_zero_count // 2)
         elif base_from == 58 and base_to == 16:
-            zeros = addzeros * 2
+            zeros = leading_zero_count * 2
 
         for _ in range(zeros):
             if base_to != 10 and not expected_length == len(output):
